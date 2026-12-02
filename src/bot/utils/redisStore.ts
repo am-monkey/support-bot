@@ -36,6 +36,16 @@ export class RedisStore {
     return userIds.length > 0 ? Number(userIds[0]) : null;
   }
 
+  /** SET NX EX: true when this call took the key, false while someone else holds it. */
+  async tryLock(key: string, ttlSeconds: number): Promise<boolean> {
+    const ttl = Math.max(1, Math.round(ttlSeconds));
+    return (await this.redis.set(key, "1", "EX", ttl, "NX")) === "OK";
+  }
+
+  async unlock(key: string): Promise<void> {
+    await this.redis.del(key);
+  }
+
   async getAllUserIds(): Promise<number[]> {
     const userIds = await this.redis.hkeys(RedisStore.NAME);
     return userIds.map(Number);

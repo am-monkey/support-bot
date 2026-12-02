@@ -15,6 +15,8 @@ export interface DraftOutcome {
   wantsOperator: boolean;
   /** User is asking for their own VPN key/config. */
   wantsOwnKey: boolean;
+  /** User complains the VPN/internet does not work. */
+  internetIssue: boolean;
   reason: string;
 }
 
@@ -40,6 +42,7 @@ export async function buildDraft(
       needsHuman: result.needs_human,
       wantsOperator: result.wants_operator,
       wantsOwnKey: result.wants_own_key,
+      internetIssue: result.internet_issue,
       reason: result.reason,
     };
   } catch (e) {

@@ -12,6 +12,7 @@ export interface DraftResult {
   needs_human: boolean;
   wants_operator: boolean;
   wants_own_key: boolean;
+  internet_issue: boolean;
   reason: string;
 }
 
@@ -24,6 +25,7 @@ const SYSTEM_PROMPT = `Ты — ассистент службы поддержк
 - Если в базе знаний нет достаточной информации для уверенного ответа — поставь needs_human=true и кратко объясни в reason, чего не хватает.
 - Если пользователь явно просит оператора/человека/поддержку (например «позовите оператора», «хочу человека») — поставь wants_operator=true.
 - confidence — твоя уверенность (0..1), что ответ корректен и основан на базе знаний.
+- Если пользователь жалуется, что VPN или интернет не работает: не подключается, нет соединения, сайты или приложения не открываются, всё тормозит или постоянно отваливается — поставь internet_issue=true. Вопросы про оплату, ключ или настройку без жалобы на связь — internet_issue=false.
 
 Про ключи/конфиги VPN:
 - Если пользователь просит свой ключ/конфиг/подписку для подключения — поставь wants_own_key=true. НЕ вставляй никакой ключ в draft_answer: у тебя его нет, ключ подставит система отдельно и только владельцу. В draft_answer можно написать короткую подводку (например, «Отправляю ваш ключ для HAPP»).
@@ -56,6 +58,11 @@ const OUTPUT_SCHEMA = {
       description:
         "true, если пользователь просит СВОЙ ключ/конфиг VPN для подключения.",
     },
+    internet_issue: {
+      type: "boolean",
+      description:
+        "true, если пользователь жалуется, что VPN/интернет не работает, не подключается или тормозит.",
+    },
     reason: {
       type: "string",
       description: "Краткое обоснование (для оператора, не для пользователя).",
@@ -67,6 +74,7 @@ const OUTPUT_SCHEMA = {
     "needs_human",
     "wants_operator",
     "wants_own_key",
+    "internet_issue",
     "reason",
   ],
   additionalProperties: false,

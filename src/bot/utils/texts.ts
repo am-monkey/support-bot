@@ -75,6 +75,19 @@ const DATA: Record<string, string> = {
     "Откройте приложение HAPP → «+» → добавить из буфера / по ссылке, вставьте ключ и подключайтесь.",
   vpn_key_not_found:
     "Не нашёл активный ключ для этого пользователя. Проверьте подписку перед отправкой.",
+  tspu_complaint_alert:
+    "📞 <b>Жалоба на связь</b> от {user}, проверил вход из РФ:\n<blockquote>{question}</blockquote>\n\n{report}",
+  tspu_no_failover: "\n\n⛔ Кнопки переноса нет: {reason}.",
+  tspu_check_failed:
+    "⚠️ <b>ТСПУ-проверка по жалобе {user} не удалась:</b> {error}",
+  tspu_btn_failover: "🔀 Перенести на резерв {ip}",
+  tspu_btn_confirm: "✅ Да, переносим на {ip}",
+  tspu_btn_cancel: "Отмена",
+  tspu_failover_starting: "Запускаю перенос…",
+  tspu_failover_busy: "Перенос уже запущен, результат придёт в этот топик.",
+  tspu_failover_started:
+    "🔀 <b>Перенос на резерв {ip} запущен</b> — {who}. Результат tspu-watch пришлёт в этот топик.",
+  tspu_failover_failed: "❌ <b>Перенос на {ip} не запущен:</b> {error}",
 };
 
 export class TextMessage {

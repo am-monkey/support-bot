@@ -14,6 +14,8 @@ import {
   topicCreatedHandler,
 } from "./group/message";
 import { aiCallbackHandler } from "./group/aiCallback";
+import { tspuCallbackHandler } from "./group/tspuCallback";
+import { TSPU_CALLBACK } from "../utils/tspuAlert";
 import { callbackQueryHandler } from "./private/callbackQuery";
 import { startHandler } from "./private/command";
 import {
@@ -40,6 +42,13 @@ export function registerHandlers(bot: Bot<MyContext>): void {
   bot
     .filter((ctx) => ctx.chat?.id === config.bot.GROUP_ID)
     .callbackQuery("ai:approve", aiCallbackHandler);
+  // Infra topic: "move to standby" button under a TSPU alert.
+  const tspu = config.tspu;
+  if (tspu) {
+    bot
+      .filter((ctx) => ctx.chat?.id === tspu.INFRA_CHAT_ID)
+      .callbackQuery(TSPU_CALLBACK, tspuCallbackHandler);
+  }
 
   groupThread.on("message:forum_topic_created", topicCreatedHandler);
   groupThread.on(

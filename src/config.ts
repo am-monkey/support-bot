@@ -37,11 +37,34 @@ export interface AiConfig {
   OPERATOR_PAUSE_MINUTES: number;
 }
 
+/**
+ * TSPU check on connection complaints: runs krugvpn-bot's
+ * ops/tspu-watch/tspu_watch.py on its host over SSH. The host restricts the
+ * key to that script (authorized_keys command=), see its docstring.
+ */
+export interface TspuConfig {
+  SSH_HOST: string;
+  SSH_PORT: number;
+  SSH_USER: string;
+  /** Base64 of the private key. */
+  SSH_KEY_B64: string;
+  /** known_hosts line(s) for SSH_HOST (`ssh-keyscan` output): the host key is checked strictly. */
+  SSH_KNOWN_HOSTS: string;
+  /** Chat that holds the infra topic; the bot must be a member to post and get button taps. */
+  INFRA_CHAT_ID: number;
+  /** Thread id of the infra topic; 0 = General. */
+  INFRA_TOPIC_ID: number;
+  /** At most one check per this many minutes, however many users complain. */
+  CHECK_COOLDOWN_MINUTES: number;
+}
+
 export interface Config {
   bot: BotConfig;
   redis: RedisConfig;
   supabase: SupabaseConfig;
   ai: AiConfig;
+  /** null when TSPU_SSH_HOST is unset: the check is off. */
+  tspu: TspuConfig | null;
 }
 
 function requireEnv(name: string): string {
@@ -93,12 +116,42 @@ function effortEnv(name: string, fallback: AiConfig["EFFORT"]): AiConfig["EFFORT
   return raw as AiConfig["EFFORT"];
 }
 
+function loadTspu(groupId: number): TspuConfig | null {
+  const host = optionalEnv("TSPU_SSH_HOST", "");
+  if (!host) {
+    return null;
+  }
+  return {
+    SSH_HOST: host,
+    SSH_PORT: toNumber("TSPU_SSH_PORT", optionalEnv("TSPU_SSH_PORT", "22"), isPositiveInt),
+    SSH_USER: optionalEnv("TSPU_SSH_USER", "root"),
+    SSH_KEY_B64: requireEnv("TSPU_SSH_KEY_B64"),
+    SSH_KNOWN_HOSTS: requireEnv("TSPU_SSH_KNOWN_HOSTS"),
+    INFRA_CHAT_ID: toNumber(
+      "TSPU_INFRA_CHAT_ID",
+      optionalEnv("TSPU_INFRA_CHAT_ID", String(groupId)),
+      isInt,
+    ),
+    INFRA_TOPIC_ID: toNumber(
+      "TSPU_INFRA_TOPIC_ID",
+      optionalEnv("TSPU_INFRA_TOPIC_ID", "0"),
+      (n) => isInt(n) && n >= 0,
+    ),
+    CHECK_COOLDOWN_MINUTES: toNumber(
+      "TSPU_CHECK_COOLDOWN_MINUTES",
+      optionalEnv("TSPU_CHECK_COOLDOWN_MINUTES", "15"),
+      isPositiveInt,
+    ),
+  };
+}
+
 function loadConfig(): Config {
+  const groupId = toNumber("BOT_GROUP_ID", requireEnv("BOT_GROUP_ID"), isInt);
   return {
     bot: {
       TOKEN: requireEnv("BOT_TOKEN"),
       DEV_ID: toNumber("BOT_DEV_ID", requireEnv("BOT_DEV_ID"), isInt),
-      GROUP_ID: toNumber("BOT_GROUP_ID", requireEnv("BOT_GROUP_ID"), isInt),
+      GROUP_ID: groupId,
       BOT_EMOJI_ID: requireEnv("BOT_EMOJI_ID"),
     },
     redis: {
@@ -139,6 +192,7 @@ function loadConfig(): Config {
         isNonNegative,
       ),
     },
+    tspu: loadTspu(groupId),
   };
 }
 
