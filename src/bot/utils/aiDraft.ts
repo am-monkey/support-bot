@@ -6,6 +6,7 @@ import { logger } from "../../logger";
 import type { MyContext } from "../../types";
 import { escapeHtml, format, hcode, hlink } from "./html";
 import { sendHtmlSafe } from "./telegram";
+import { checkTspuOnComplaint } from "./tspuAlert";
 import type { UserData } from "./userData";
 
 /**
@@ -92,6 +93,14 @@ export async function handleAiReply(
   const outcome = await buildDraft(ctx.supabase, question);
   if (!outcome) {
     return;
+  }
+
+  // A connection complaint may mean TSPU cut the RU entry: check it in the
+  // background (takes minutes) and alert infra. The user's reply doesn't wait.
+  if (outcome.internetIssue) {
+    void checkTspuOnComplaint(ctx, userData, question).catch((e) =>
+      logger.error({ err: e }, "TSPU complaint check failed"),
+    );
   }
 
   // The pipeline can take a while (embedding backoff + model call): re-check
