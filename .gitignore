@@ -2,5 +2,6 @@ node_modules/
 dist/
 .env
 .logs/
-redis/
+# Redis data volume (docker-compose.yml); docker/redis/ is the image source.
+/redis/
 .claude/

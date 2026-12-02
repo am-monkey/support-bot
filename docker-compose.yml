@@ -15,7 +15,10 @@ services:
       - "host.docker.internal:host-gateway"
 
   redis:
-    image: redis:alpine
+    build:
+      context: ./docker/redis
+      # Fresh base on every deploy, so upstream fixes land without a code change.
+      pull: true
     container_name: support-redis-node
     restart: always
     volumes:
